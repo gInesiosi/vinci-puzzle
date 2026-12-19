@@ -1,7 +1,0 @@
-vinci-puzzle/
-├── index.html
-├── pezzo-1.png
-├── pezzo-2.png
-├── pezzo-3.png
-├── pezzo-4.png
-└── logo-completo.png
