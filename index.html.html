@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>c0d1c3_V1NC1 // FRAMMENTI</title>
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: #111111;
+      --yellow: #ffd000;
+      --text: #e6e6e6;
+      --muted: #6c6c6c;
+      --border: #262626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .box {
+      width: 100%;
+      max-width: 440px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 20px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--yellow);
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tile {
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      background: #0b0b0b;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+      display: block;
+    }
+    .msg {
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 12px;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .unlocked {
+      border: 1px solid var(--yellow);
+      padding: 14px;
+      margin-top: 12px;
+      background: #141205;
+    }
+    .unlocked img {
+      width: 100%;
+      display: block;
+      margin-bottom: 12px;
+    }
+    .cta {
+      display: inline-block;
+      padding: 10px 14px;
+      background: var(--yellow);
+      color: #070707;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="top">
+      <span>c0d1c3_V1NC1</span>
+      <span id="counter">0/4</span>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <p id="status" class="msg">Scansiona i 4 QR code nella scuola per ricomporre il segnale.</p>
+
+    <div id="finalBox" class="unlocked hidden">
+      <img src="logo-completo.png" alt="VINCI completo" />
+      <p class="msg">ACCESSO CONFERMATO. Il segnale è completo.</p>
+      <a class="cta" href="https://example.com" target="_blank" rel="noopener">APRI DOSSIER FINALE</a>
+    </div>
+
+    <p class="hint">Usa sempre lo stesso browser/app per non perdere i pezzi sbloccati.</p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "vinci_pieces_v1";
+    const params = new URLSearchParams(window.location.search);
+    const piece = Number(params.get("p"));
+
+    const saved = new Set(
+      JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter(n => [1, 2, 3, 4].includes(n))
+    );
+
+    if ([1, 2, 3, 4].includes(piece)) {
+      saved.add(piece);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...saved]));
+    }
+
+    const grid = document.getElementById("grid");
+    const counter = document.getElementById("counter");
+    const status = document.getElementById("status");
+    const finalBox = document.getElementById("finalBox");
+
+    counter.textContent = `${saved.size}/4`;
+
+    for (let i = 1; i <= 4; i++) {
+      const cell = document.createElement("div");
+      cell.className = "tile";
+      if (saved.has(i)) {
+        const img = document.createElement("img");
+        img.src = `pezzo-${i}.png`;
+        img.alt = `Frammento ${i}`;
+        cell.appendChild(img);
+      } else {
+        cell.textContent = `0${i} // LOCK`;
+      }
+      grid.appendChild(cell);
+    }
+
+    if (saved.size === 4) {
+      grid.classList.add("hidden");
+      status.textContent = "TUTTI I FRAMMENTI RILEVATI.";
+      finalBox.classList.remove("hidden");
+    } else if (piece) {
+      status.textContent = `Frammento 0${piece} registrato. Mancano ${4 - saved.size} pezzi.`;
+    }
+  </script>
+</body>
+</html>
